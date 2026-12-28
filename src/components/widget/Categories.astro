@@ -1,0 +1,42 @@
+---
+import I18nKey from "../../i18n/i18nKey";
+import { i18n } from "../../i18n/translation";
+import { getCategoryTree } from "../../utils/content-utils";
+import ButtonLink from "../control/ButtonLink.astro";
+import WidgetLayout from "./WidgetLayout.astro";
+
+const categories = await getCategoryTree();
+
+const COLLAPSED_HEIGHT = "9rem";
+const COLLAPSE_THRESHOLD = 3;
+
+const isCollapsed = categories.length >= COLLAPSE_THRESHOLD;
+
+interface Props {
+	class?: string;
+	style?: string;
+}
+const className = Astro.props.class;
+const style = Astro.props.style;
+---
+
+<WidgetLayout name={i18n(I18nKey.categories)} id="categories" isCollapsed={isCollapsed} collapsedHeight={COLLAPSED_HEIGHT}
+                class={className} style={style}
+>
+    {categories.map((c) =>
+        <div class="mb-1">
+            <ButtonLink url={c.url} badge={String(c.count)} label={`View all posts in the ${c.name} category`}>
+                <span class="font-bold">{c.name}</span>
+            </ButtonLink>
+            {c.children && c.children.length > 0 && (
+                <div class="ml-3 border-l border-dashed border-black/10 dark:border-white/10 pl-1">
+                    {c.children.map((child) =>
+                        <ButtonLink url={child.url} badge={String(child.count)} label={`View all posts in the ${child.name} category`}>
+                            <span class="text-sm opacity-90">{child.name}</span>
+                        </ButtonLink>
+                    )}
+                </div>
+            )}
+        </div>
+    )}
+</WidgetLayout>
