@@ -86,6 +86,53 @@ scripts/
 - 单篇图片放在该文章目录下，命名 `img-01.webp`、`img-02.webp`
 - `astro.config.mjs` 已关闭 Astro 图片处理管线（`passthroughImageService`），构建快且不二次压缩
 
+## 手动更新流程
+
+### 改已有文章
+
+1. 改 `src/content/posts/<slug>/index.md`（正文、标题、摘要、标签都在这）
+2. 本地看效果：`npm run dev`，打开 http://localhost:4321
+3. 推送：
+   ```bash
+   git add -A
+   git commit -m "docs: 更新 xxx"
+   git push origin main
+   ```
+4. 等 1–2 分钟，GitHub Actions 自动构建发布（https://github.com/yangzhuzai/yangzhuzai.github.io/actions）
+
+### 从 Obsidian 笔记同步（仅「从渗透测试到信息化建设随笔」这 6 篇）
+
+笔记在 `D:/积累文件/note/信息化建设/`，改完笔记后在 `site/` 目录执行：
+
+```bash
+node scripts/sync-notes.mjs "D:/积累文件/note/信息化建设" \
+  career-05-daily-work "05 信息化的日常工作.md" \
+  career-06-security-perspective "06 渗透视角看甲方信息化.md"
+```
+
+- 第 1 个参数是笔记目录，后面成对传 `博客 slug` 和 `笔记文件名`
+- 脚本会保留博客的 front matter（发布日期、分类、标签），只替换正文
+- 笔记里 `[[双链]]` 会转成博客链接；`![[图片]]` 会转成 `./img-01.webp`
+- 改了多篇就继续往后加 `slug 文件名` 对；**新增第 7 篇**时要在 `scripts/sync-notes.mjs` 开头把新笔记名加进 `linkMap`
+
+### 发一篇全新文章
+
+```bash
+npm run new-post -- my-new-post    # 生成 src/content/posts/my-new-post.md
+```
+
+更推荐手动建文件夹（方便放图片）：
+
+```
+src/content/posts/my-new-post/
+├── index.md
+└── img-01.webp
+```
+
+front matter 参考上面的「写一篇新文章」，`category` 填末级目录名（`HTB` / `VulnHub` / `OSCP笔记` / `Java组件漏洞` / `JS逆向` / `从渗透测试到信息化建设随笔`）。
+
+图片放同目录、正文用 `![](./img-01.webp)` 引用；新图片建议先压成 WebP（无损，`sharp` 已装好）。
+
 ## 部署
 
 仓库 Settings → Pages → Build and deployment → Source 选择 **GitHub Actions**，之后每次 push 到 `main` 自动发布。
