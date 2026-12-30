@@ -78,4 +78,4 @@ lang: zh_CN
 ---
 
 **上一篇**：[从零开始做医院信息化](/posts/career-03-start-from-zero/)
-**下一篇**：[甲方信息化的日常工作](/posts/career-05-daily-work/)
+**下一篇**：[信息化的日常工作](/posts/career-05-daily-work/)
