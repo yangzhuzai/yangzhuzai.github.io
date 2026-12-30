@@ -8,7 +8,8 @@ import WidgetLayout from "./WidgetLayout.astro";
 const categories = await getCategoryTree();
 
 const COLLAPSED_HEIGHT = "9rem";
-const COLLAPSE_THRESHOLD = 3;
+// 3 个一级目录时全部展开，超过 3 个才折叠
+const COLLAPSE_THRESHOLD = 4;
 
 const isCollapsed = categories.length >= COLLAPSE_THRESHOLD;
 
@@ -24,7 +25,7 @@ const style = Astro.props.style;
                 class={className} style={style}
 >
     {categories.map((c) =>
-        <div class="mb-1">
+        <div class:list={["mb-1", { "cat-standalone": !c.children || c.children.length === 0 }]}>
             <ButtonLink url={c.url} badge={String(c.count)} label={`View all posts in the ${c.name} category`}>
                 <span class="font-bold">{c.name}</span>
             </ButtonLink>
@@ -40,3 +41,19 @@ const style = Astro.props.style;
         </div>
     )}
 </WidgetLayout>
+
+<style>
+/* 没有子分类的一级目录名称可能较长，允许换行显示完整名称 */
+.cat-standalone :global(button) {
+    height: auto;
+    padding-top: 0.375rem;
+    padding-bottom: 0.375rem;
+}
+
+.cat-standalone :global(button > div > div:first-child) {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    line-height: 1.35;
+}
+</style>

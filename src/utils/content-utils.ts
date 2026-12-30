@@ -130,6 +130,15 @@ export async function getCategoryTree(): Promise<CategoryNode[]> {
 	const nodes: CategoryNode[] = [];
 
 	for (const group of categoryGroups) {
+		// A group without children is a standalone top-level category.
+		if (group.children.length === 0) {
+			const leaf = byName.get(group.name);
+			if (leaf) {
+				used.add(leaf.name);
+				nodes.push(leaf);
+			}
+			continue;
+		}
 		const children = group.children
 			.map((name) => byName.get(name))
 			.filter((c): c is Category => Boolean(c));

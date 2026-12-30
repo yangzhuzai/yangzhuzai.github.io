@@ -92,6 +92,8 @@ export type CategoryGroup = {
 };
 
 export const categoryGroups: CategoryGroup[] = [
+	// 没有子分类的一级目录：children 留空即可
+	{ name: "从渗透测试到信息化建设随笔", children: [] },
 	{ name: "OSCP笔记", children: ["HTB", "VulnHub", "OSCP笔记"] },
 	{ name: "Web安全", children: ["Java组件漏洞", "JS逆向"] },
 ];
